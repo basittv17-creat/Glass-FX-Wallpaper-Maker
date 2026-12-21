@@ -271,3 +271,35 @@ Never inflate percentages. Distinguish code completion from physical-device test
 ---
 
 **Final instruction to the coding agent:** Build a real, offline-first Android photo-to-wallpaper editor whose signature compositions transform the user's own photo into apple, heart, broken-heart, and shattered-glass artwork. Prioritize correct photo geometry, adaptive device wallpaper dimensions, export fidelity, privacy, and stable performance over superficial UI polish. Preserve this master command and execute milestone by milestone on the main branch.
+
+
+## 16. Owner-approved workflow clarification and design expansion — 2026-12-21
+
+This addendum refines the screen-flow requirements in §4 and the roadmap without removing or relaxing earlier privacy, rendering, testing, repository, or release gates. In particular, the old instruction to open the editor directly after photo selection is superseded by the mandatory sequence below. Design proposals are staged for owner review before native implementation.
+
+### Mandatory import → preparation → editor sequence
+
+1. Open Android's system Photo Picker; allow selection of one gallery image without unnecessary broad storage permissions. Show the selected, correctly oriented photo in the app with Change Photo and **Next**. Do not enter the editor directly.
+2. When Next is tapped, present a **Prepare Photo** modal popup/sheet with a prominent image preview above two mutually exclusive small, labelled buttons: **Background Removal Off (Keep)** and **Background Removal On (Remove)**. Show **Apply** below.
+3. Off preserves the full original photo. Tapping On immediately starts real, local automatic segmentation when the appropriate verified model is available; do not defer segmentation until Apply. Show live processing state, keep actions responsive, and display the genuinely removed background on success (checkerboard transparency preview). Never pretend instantaneous completion on slow devices or promise universal object-removal accuracy.
+4. Keep On/Off reversible. Cancel invalidates the pending operation, and switching Off restores the complete original without requiring another import. A missing model, insufficient storage, invalid URI or processing failure must have an understandable message and retry/keep-background option. Never display a fake cutout or false success.
+5. Apply commits the selected valid full-photo or alpha-masked-photo state and opens the editor. Disable Apply while a requested removal is pending or failed, unless the user explicitly switches to Keep. Store the alpha mask in original photo coordinates; preserve the original and support non-destructive editing. If a verified model requires an initial download, obtain user consent and retain the installation requirements of §9.
+
+### Expanded signature templates and 3D-look art direction
+
+In addition to all existing templates, implement **Broken Apple**, **Shattered Moon** (crescent/full-moon photo shapes and independently movable fragments), and **Crystal Tears** (teardrop-shaped photo crystals and optional floating tear pieces). Expose a catalog with complete Photo Heart, Broken Photo Heart, Shattered Glass, Crystal Portrait, and Freeform Shards. Use deterministic paths, alpha masking, source-photo mapping, and per-piece transforms. Do not use generic stickers to replace these designs.
+
+Create realistic 3D-look depth with beveled glass edges, reflections, highlights, controlled perspective/tilt, layered shadows, transparent facets, prism color, glow and particles; evaluate actual GPU implementation and CPU fallback. Every relevant property should remain adjustable. Keep the photo recognizable, and never claim physically accurate glass simulation until verified.
+
+Keep a visibly accessible **Photo Opacity** slider (0–100%) below the wallpaper preview; it changes photo visibility independently of wallpaper background and glass intensity. Add controls for glass intensity, shard spread, piece positioning/rotation/scale, depth, glow, colors and particles. Preserve Undo/Redo and Compare. For native preview/export, use device-specific dimensions and safe areas per §6; a fixed aspect ratio is acceptable only for a labelled visual design mockup.
+
+### Design-first gate and roadmap refinement
+
+- M0 now requires owner review of the photo-selection/Next, preparation popup, editor and signature template designs before native scaffolding; confirm applicationId and SDK requirements separately before scaffolding.
+- M2 includes the selected-photo confirmation and Next action plus navigation to the preparation popup.
+- M3 includes the popup's Off/On/Apply interface, pending/error states, and persistent opacity control; actual tested segmentation belongs to M6 and must not be represented as implemented before it is ready.
+- M4 includes Broken Apple, Shattered Moon, Crystal Tears in addition to the original templates and correct original-photo mapping.
+- M5 includes adjustable 3D-look glass treatments and GPU/CPU parity checks. M6 must integrate genuine auto removal on On, restored original on Off, model readiness, cancellation and validated Apply.
+- Validate portrait and general-object imports, both photo-preparation routes, model error races, each new template's source mapping, and the independent photo-opacity behavior along with all earlier QA tests.
+
+Design materials: [UX and template specification](design/UX_DESIGNS.md) and [interactive browser design concept](design/preview.html). The concept is a reference only, not a native Android app, production rendering engine, export feature, or background-removal implementation. The native UI remains Compose + Material 3. Continue on main only; do not mark milestones VERIFIED based on a design prototype.
