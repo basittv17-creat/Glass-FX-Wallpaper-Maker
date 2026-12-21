@@ -14,7 +14,7 @@ The debug APK output path is app/build/outputs/apk/debug/app-debug.apk. Successf
 
 ## Try on Android 10 or newer
 
-Choose a photo, select Next, leave removal Off or choose On for a person, then Apply. Try Broken Apple, Moon or Shattered. Select a control and release the slider to render. Save & share writes a PNG to Pictures/GlassFX before opening the chooser. Home, Lock and Both change system wallpaper immediately from the export preview.
+Choose a photo, select Next, leave removal Off or choose On for a person, then Apply. Try Broken Apple, Moon or Shattered. After background removal, Fit is selected to contain the isolated subject in the shape. Use Fill to crop into the silhouette, or select Zoom and Focus X/Y in Tools to reposition. Select a template and adjustment from the menus. Sliders update the preview after a short delay; release commits one undo step. Save & share writes a PNG to Pictures/GlassFX before opening the chooser. Home, Lock and Both change system wallpaper immediately from the export preview.
 
 ## QA before release
 

@@ -1,3 +1,30 @@
+# Physical-device feedback and editor fixes · 2026-12-21
+
+Current milestone M0–M7 IN PROGRESS; M9 IN PROGRESS. M8 NOT STARTED. Verified milestones: 0/10 (0%). Native implementation has no reliable percentage estimate. Physical testing has begun and coverage remains incomplete; model/device verification and release readiness are not complete.
+
+## Owner's physical-phone feedback
+
+An owner-supplied screenshot shows an imported image rendered in the Broken Apple editor on a real Android phone. The portrait's head was cropped by the original fill placement, and the horizontally scrolling top toolbar partially obscured Export. This proves an editor screen was reached on a phone, but does not verify background-removal accuracy, saving, wallpaper setting, or the new fixes on a phone. The private test image was not added to the public repository.
+
+## Changes in 4ddd670d703fd70055f57fe6bc16d12bc29826af
+
+- `Geometry.kt` and `GeometryTest.kt`: normalized source framing, inset fit zones, aspect-ratio-preserving placement, fit/fill and focal-point regression tests.
+- `Photos.kt`: preserve the segmentation alpha mask and padded source bounds; apply the same mask to the export-resolution source instead of running segmentation again.
+- `Renderer.kt`: use one source region and mapping for all fragments; subject-fit placement within the shape, separate particle/shard random seeds, layered rim highlights, reflective gradients and depth-like shadows. GPU rendering is still outstanding.
+- `MainActivity.kt`: keep Back, Undo/Redo, Compare and Export within the available width (two-row fallback); direct Opacity/Glass/Zoom, template and tool menus; separate Fit and Fill controls; default to Fit after successful portrait removal; live debounced preview and one undo step per slider gesture. Reset respects the current photo-preparation mode. The export screen shows fixed Save/Share/Home/Lock/Both controls.
+- Original Master Command and application ID preserved; versionCode unchanged. All edits are on main.
+
+## Build and test evidence
+
+- [Debug CI run](https://github.com/basittv17-creat/Glass-FX-Wallpaper-Maker/actions/runs/50816366580): Gradle `testDebugUnitTest assembleDebug --stacktrace` and artifact upload succeeded. Workflow completed successfully.
+- [APK archive](https://github.com/basittv17-creat/Glass-FX-Wallpaper-Maker/actions/runs/50816366580/artifacts/17444034075) is available; artifact ID 17444034075 is from the code commit above.
+- Independent geometric smoke check: sampled the Apple, Broken Apple, Heart, Broken Heart, Moon, Tears and Crystal SVG paths into 1000×1000 test masks; every pixel within each inset subject-fit zone lay inside the respective sampled mask. This is a static geometry check, not an Android screenshot or segmentation-quality test.
+- Compilation and unit tests succeeded. No Android device/emulator was available to test the new editor visually from this workspace. An improved build must be retested on the owner's phone with the same photo and physical wallpaper export.
+
+Remaining: actual portrait and general-object model QA, subject fit/zoom through all templates, full-resolution parity, orientation/narrow-screen layout and accessibility, performance and memory profiling, advanced GPU effects, manual segmentation refinement, export/launcher safe areas, privacy audit, Pages and signed release AAB. The debug APK is not a release.
+
+---
+
 # Native Android session · 2026-12-21
 
 Current milestone M0 IN PROGRESS. Owner supplied Com.awasigogera.glassfxwallpapermaker. Native work started on main. Android 10 minimum selected for MediaStore scoped saves. Target and compile SDK 36.
