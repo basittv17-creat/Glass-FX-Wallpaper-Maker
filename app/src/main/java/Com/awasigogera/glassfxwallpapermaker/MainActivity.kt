@@ -23,6 +23,9 @@ import kotlinx.coroutines.*
 
 class Project:ViewModel() {
     var uri by mutableStateOf<Uri?>(null)
+    var ratio by mutableIntStateOf(0)
+    var customW by mutableStateOf("1000")
+    var customH by mutableStateOf("1600")
     var page by mutableIntStateOf(0)
     var remove by mutableStateOf(false)
     var edit by mutableStateOf(Recipe())
@@ -49,11 +52,16 @@ class MainActivity:ComponentActivity() {
 
     @Composable fun Studio(model:Project=viewModel()) {
         val scope=rememberCoroutineScope()
+        var originalSize by remember { mutableStateOf<Size?>(null) }
         var source by remember { mutableStateOf<Bitmap?>(null) }
         var cut by remember { mutableStateOf<Bitmap?>(null) }
         var error by remember { mutableStateOf("") }
         var busy by remember { mutableStateOf(false) }
         var retry by remember { mutableIntStateOf(0) }
+        var confirmReset by remember { mutableStateOf(false) }
+        if(confirmReset) AlertDialog(onDismissRequest={confirmReset=false},title={Text("Reset all effects?")},
+            confirmButton={TextButton({model.change(Recipe());confirmReset=false}){Text("Reset")}},
+            dismissButton={TextButton({confirmReset=false}){Text("Cancel")}})
         var compare by remember { mutableStateOf(false) }
         var tool by remember { mutableIntStateOf(0) }
         val page=model.page
@@ -75,7 +83,7 @@ class MainActivity:ComponentActivity() {
         LaunchedEffect(uri,retry) {
             if(uri!=null) {
                 error=""
-                try { source=withContext(Dispatchers.IO){ decode(this@MainActivity,uri,1300000) } }
+                try { source=withContext(Dispatchers.IO){ decode(this@MainActivity,uri,1300000){originalSize=it} } }
                 catch(e:Exception){ ensureActive(); error="Cannot open this image. Choose another photo." }
             }
         }
@@ -92,8 +100,19 @@ class MainActivity:ComponentActivity() {
             val bounds=windowManager.maximumWindowMetrics.bounds
             Size(bounds.width(),bounds.height())
         } else resources.displayMetrics.let { Size(it.widthPixels,it.heightPixels) }
-        val target=display.limit(minOf(8000000L,Runtime.getRuntime().maxMemory()/32))
-        var preview by remember { mutableStateOf<Bitmap?>(null) }
+        val ratios=listOf("Device","Portrait","Landscape","Original ratio","Custom")
+        val cw=model.customW.toIntOrNull() ?: 0
+        val ch=model.customH.toIntOrNull() ?: 0
+        val valid=model.ratio!=4 || (cw in 100..8192 && ch in 100..8192)
+        val requested=when(model.ratio) {
+            1 -> Size(minOf(display.w,display.h),maxOf(display.w,display.h))
+            2 -> Size(maxOf(display.w,display.h),minOf(display.w,display.h))
+            3 -> originalSize ?: display
+            4 -> if(valid) Size(cw,ch) else display
+            else -> display
+        }
+        val target=requested.limit(minOf(8000000L,Runtime.getRuntime().maxMemory()/32))
+        var preview by remember(selected,recipe,target,page) { mutableStateOf<Bitmap?>(null) }
         LaunchedEffect(selected,recipe,target,page) {
             preview=null
             if(selected!=null && page>=2) {
@@ -183,14 +202,25 @@ class MainActivity:ComponentActivity() {
                         TextButton({model.change(recipe.copy(bg=(recipe.bg+1)%5))}){Text("Background")}
                         TextButton({model.change(recipe.copy(fit=!recipe.fit))}){Text(if(recipe.fit)"Fill" else "Fit")}
                         TextButton({model.change(recipe.copy(seed=recipe.seed+1))}){Text("Regenerate")}
-                        TextButton({model.change(Recipe())}){Text("Reset")}
+                        TextButton({confirmReset=true}){Text("Reset")}
                     }
                 } else {
-                    Text("Fit to device · "+target.w+" × "+target.h+" px")
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        ratios.forEachIndexed { i,name ->
+                            FilterChip(model.ratio==i,{model.ratio=i},{Text(name)},enabled=!busy)
+                        }
+                    }
+                    if(model.ratio==4) Row {
+                        OutlinedTextField(model.customW,{model.customW=it.filter(Char::isDigit).take(4)},Modifier.weight(1f),enabled=!busy,label={Text("Width")})
+                        OutlinedTextField(model.customH,{model.customH=it.filter(Char::isDigit).take(4)},Modifier.weight(1f),enabled=!busy,label={Text("Height")})
+                    }
+                    Text(if(valid) "%d × %d px · %.3f:1".format(target.w,target.h,target.w.toFloat()/target.h) else "Enter 100–8192 pixels per side")
+                    if(originalSize?.let { it.w<target.w || it.h<target.h }==true) Text("Photo may look soft at this size")
+                    if(requested!=target) Text("Size reduced for available memory")
                     if(busy) LinearProgressIndicator()
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
                         listOf("Save","Home","Lock","Both","Save & share").forEachIndexed { i,label ->
-                            TextButton({export(i)},enabled=!busy && preview!=null){Text(label)}
+                            TextButton({export(i)},enabled=valid && !busy && preview!=null){Text(label)}
                         }
                     }
                 }

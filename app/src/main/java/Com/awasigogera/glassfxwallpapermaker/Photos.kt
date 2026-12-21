@@ -10,8 +10,9 @@ import com.google.mlkit.vision.segmentation.Segmentation
 import com.google.mlkit.vision.segmentation.selfie.SelfieSegmenterOptions
 import kotlinx.coroutines.tasks.await
 
-fun decode(context:Context,uri:Uri,limit:Long):Bitmap =
+fun decode(context:Context,uri:Uri,limit:Long,onSize:(Size)->Unit={}):Bitmap =
     ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver,uri)) { decoder,info,_ ->
+        onSize(Size(info.size.width,info.size.height))
         val s=Size(info.size.width,info.size.height).limit(limit)
         decoder.setTargetSize(s.w,s.h)
         decoder.allocator=ImageDecoder.ALLOCATOR_SOFTWARE
